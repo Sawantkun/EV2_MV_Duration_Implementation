@@ -1,0 +1,135 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2865
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww29200\viewh17740\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 Yeah. Shani, yeah,\
+yeah. Can you able to see the screen?\
+Yeah, I can see, but it's still blurry. Actually, it's like a video call I cannot able to see so I see the line of code. Okay, what is this? Can you just Yeah, give me an overview, actually, like, what kind of project that we are working on and what are the tasks that they are assigning you. You need to build any API frameworks or something like that, okay, yeah,\
+you can't able to see clearly, right? The text,\
+yeah, I can't see but I can see the lines of code, okay, yeah, tell me, yeah.\
+So our is EV two project you have already seen, right? So it is like we need to deploy our services. So we deploy everything by region wise,\
+region Canary pilot and medium, yeah,\
+and we do the health checks in between the regions. And the health check there will be some duration, like 24 hours for normal rollout and six hours for emergency rollout, generally. So my task is about that manage validation only, like there are some SCP policies, list of policies we have, yeah, so these are the list of policies like stage map must be a minimum of five stages. And stage one only consists of central US, East US to means Canary regions like first, they should deploy to this region. And stage two remaining, like that we have, and there is a manage validation rule also we added, and in that, we are working on one SVP rule that is managed validation duration. So what she told that the general duration is 24 hours, but some customers are saying that we don't want to wait for 24 hours for some of the rollout. So we want just like nine hours or 10 hours, depending upon the rollout. So we should not get the values from the 24 hours and the six hours. They are hard coded values in the code. So we should get it from SDP policy first. So instead of our hard coded, if you want, I can show you the video how she explained me about the task. It will be very clear for you.\
+Like, did you just have any recording like that? Because we do, we can't hear something like, properly,\
+yeah, like, notes or something like that.\
+Automatically, the cooperate will generate AI notes. So you don't want to listen the video.\
+No, no. I mean, like, how, how long the video it is, because I can't able to see and through the screen that you're sharing, right?\
+Yeah, but you can understand it's like 40 minutes,\
+40 minutes call like you have script, Right? Transcript, yeah, there's a transcript, yeah, he can send me that because it's not able to, you know, probably because you cannot able to share me the zoom, zoom, video link so I can go throughout you can just show it to me like this directly. So in this I cannot able to reach out the context here. So I'll just go through the transcript and I'll just let you know. Okay,\
+ch, so did she explain you like the kind of work or the task that they assigned you? It's like a reference, or like\
+it's not like reference. She already did some part in her PR, but she told don't take my PR, take it as a reference, and do your own. KD, so it's not like a Katie. I just need to do those changes. I can say you ask. So what is the task about? So, Eb, two, we have a managed violation. I think. Have you read about this? Manage validation?\
+Yeah. So it's\
+like a normal rollout, yeah. So which ways after rollout to check health? So it's like every rollout will do the health check, yeah. So today there is a two hard code values. If it is normal rollout, I say it's 24 and if it's emergence, it's six hours. Six. Okay, yeah. And they said these times comes from the EV to config files, not from the policy, okay. So the problem is, like, some customers want their duration, example, like I said, like, 10 hours, eight hours, okay, so even they follow their approved SDP policy, EV to still marks the rollout as non complete if it doesn't match the hard coded duration. Like in code, we have a duration, right? If it is not matching that, it is showing it as their rollout, as non compliant, and the rollout was failing, even that is there in their SDP policy.\
+Okay, let me get this straight, actually. So what I understood in this, the code, whatever the hard code, which is like a normal row out, that's like 24 hours, as we said, that we need to replace with the SDP policy code, right? Yeah. SDP policy, yeah, that we need to update in the model. Yeah. So your\
+task like, hello, manage validation. Duration to be so what she told in code, what is happening the Manage validation is reading from the config files. But she told first, it should read from the SDP policy instead of that, EV to config. So if a customer define a duration in their SDP policy, EV to first use that duration and mark the rollout as complaint,\
+actually. So this is a main\
+big step, but I'm not understanding how to do that. Where is that? SDP policy? How to take it from SDP policy. And she told\
+this is her PR. Where is that?\
+She did some changes in her PR. She told mainly, we focus on this file, switch and agnostic processor.cs,\
+can you able to see it?\
+No, I cannot see, you know, yeah, I can see now.\
+So manage validation process. These are the classes that we'll be working on, mostly to do the changes. And here in manage validation duration rule here, she implemented that, I think, in here or somewhere else, SDP policy. She told, but she told take her the serif, because,\
+based on the customer's policy, right? It doesn't specify a duration, or else, just only 24 hours and six hours fall back to the EV two config hard code values that we mentioned.\
+Yeah, yeah. First, she said, should read from the STP policy. Generally, it is now reading from the config value, sir. But we need to modify the code that it should read from STP policy.\
+We need to check if the Manage violation is to read the from the customer's STP policy first, right? Yeah.\
+Like, I mean, we need to, like, do the changes in the code that it should read from the STP policy.\
+Okay, what she told\
+right now? She told me to like, take her PR and do a roll out on this, and to understand how the code flow is happening and everything. And after that, you can do the code changes parallelly on your new branch. She told me that,\
+okay, we will do one thing, so yeah,\
+later on, we will connect and we will create a new feature bench, and we will update the code and make the changes according to the normal hard coded values, like for emergency validation purpose in in the specific file, I think we need to main file is switch agnostic processor, right? Region agnostic? Processor, yeah, that's the main file. Region agnostic deployment. Processor, yeah. Like, from the rollout starts, like everything step by step, you can debug. She told you can debug and understand the code where the flow is going. Okay, yeah. Did you see the rule of steps first, like, create artifacts, register the policy in that document, document, wait and document that is like 60 pages. So, yeah,\
+yeah, because we can't able to work on this code if we don't understand those topics. That is the main point here. Actually, I need to\
+I can see the rollouts, yeah, okay, so that's that is one kind of reference for us. So we can go through that and we can see the artifacts over there, yeah.\
+Like, if you see that, you can understand how rollouts can be created, how we check the rollout our success or not in the AVT portal, yeah, so that, like we run the rollout commands in our commandlet. I said different, separate command. Let's be run the rollouts in that Okay, so if you see that, you will understand it a bit on\
+that here I can see the dashboard of Azure\
+that rollouts succeeded or not the CH,\
+yeah, that is our portal, EV to portal. Generally, we need to set up that EV to portal in local Dev. I have already set up that. So whatever we do, any rollouts, and we can check on our local level if we want to,\
+before moving to the broader test.\
+I think so. Okay, okay, um, some part was clear for me. So thing is that we need to update the code according to the SDP policies that we they have mentioned, I think, four or five, stage one, stage two, stage three, according to that so and moreover, we need to check the files. Should not go to the config files. It should follow to the SDP policy folders, right? It should take the data from over there, like, kind of, yeah, first.\
+Then after a config like, if it is not they may be not there from HTTP, then I think we need to take from the config\
+files back to the conflict. Okay, okay, yeah,\
+in code, we generally have it is taking from config, but we need to change it to the SDP first.\
+Okay, got it. Got it.\
+But, but if you see that like video, we can understand more clearly what she told exactly. I mean, the transcript.\
+Yeah, me, how her PR, right?\
+Yeah, we have her PR, can you just share it to me once? Like, how? Like, you can't share like, like key changes or something like that. You can't copy, paste anything from that.\
+I can copy, but I just don't. I can only access of themes, right?\
+Oh, it's video.\
+It's in the video. But you showed me the her PR, right now, I guess before that, it's in the video. This is her PR, okay, yeah, okay, wait, let me see not overview.\
+Did she mentioned any like file or something?\
+Posterior, in this PR she told she worked on some other part also. That's why she told, take that as a reference.\
+Okay, in the files, in the file, go to the specific file that she mentioned there. They have the code right that she told. So maybe we can go through that code and we can figure it out, like, what are the steps that we need to take in according to the SDP policy or something?\
+See told this is the main file. Design, agnostic processor, yeah, that's the main file. So in that ch,\
+I mean here the rollout will start, actually from regional, agnostic, agnostic, yes, main changes, I think she did in helper class. I think manage violation. Helper, no.\
+Can you able to see it?\
+Yeah, manage validation class. I think there we need to do the validation for like Eb, two file, config files,\
+can you able to see it clearly? I low,\
+18 years ago,\
+Yeah, hello, hello, yeah, yeah. This is\
+the class, I guess that where we do the Manage validation.\
+Yeah, this is manage violation. Helper class, manage validation, duration. Helper here, she have added there.\
+We need to there. We need to set up the break point at the start for the evaluate method to run the rollout in our local EV to portal, yeah, so that we can debug and see like step by step.\
+Okay, so that means we need to, I took her PR. I think we need to debug and understand what.\
+That's better actually, so we can. So she only told that she can go through the her PR and check it right.\
+She told you can use my PR and\
+we'll do one thing. We can pull her PR to our branch, to our local and we can now open it, and we have scored, and we can find the read the processor file right the main file, and in that we can see the Manage class that you showed me. This is the one helper class. So here we can update, and we'll debug and watch like, Where does this file agnostic processor call the Manage validation rule. So what properties does it have? So is it following all SDP policies or not? We can see that, yeah,\
+check if the rollout ring or and roll out. There are two types, you know, we have a ring and regional. Regional. So regional like state like, suppose, East US, West US, something like that. Regions Canary pilot, yeah. And I think ring was like\
+exploring, like, going from small customer range to\
+match the same, right? Is the same. So first thing is that whenever the rollout is like, processed, it will go to the Canary bands. That's stage one in the stage one in the Canary region. You do have two, two regions, east, west and west. I don't know the names. So those two regions there, it all automatically starts reading the health checks, yeah. And after the health checks is passed, then it goes to the stage two, what we call as me pilot, pilot region. So in that pilot region, you do have another two regions in that pass, it goes to the medium. In the medium, if it fails again, see if the rollback it fails, right? So if it fails, it will create an incident, actually over there, so we will know here only the ring voice is happening. You said it's like, it's not different, it's the same.\
+And ring based. This one here. This is the ring base, like, 1%\
+Oh, okay, okay. Capacity\
+depends on the like, as a customer, I can create resources early.\
+But why you said it's only in the Canary? Because canary is the smallest region. I guess maybe it's the internal region that's where all the prod actually starts, where it goes, right? I don't know. And the deployment work is starts in this region. It's like internal region, Canary region, I guess, yeah,\
+yeah, Canary region is internal region. But I know customers affect there,\
+yeah, that's the starting point, right? So they, they have them. Mentioned the rings, I guess. But I haven't seen the rings one. I know the regions I went through that I'll see this also once. Okay, yeah,\
+so this, we will sort it out, okay,\
+feature branch, and we will pull her branch, we will go through the file and update it, and we will create a rollout, and we'll see and debug. Okay, just nothing is there here. We just mean make to need to make the code changes according to the SB policy and make sure the file that we are changed is going to read the SDP policies or not. Yeah, yeah. See, first of all, I am. We need to go to her code, and we need to see how the code is flowing and how she structured. This changes. It's a single changes.\
+Understand, where is this STP policy? Yeah.\
+We need to run out locally, right? So we need to go through the code step. So where exactly the Manage violation rule that she called? So, yeah, yeah.\
+So what we will do now? We will do it now,\
+send me the video transcript, so I can get a better understanding about that. So then we will proceed.\
+Okay, how should I? Should I send pictures, same like screenshots.\
+Anything is fine pictures, but make sure you don't miss any content over there, because she explained you literally the task that we can do the similar way, right? So we need to know, like, where, what is going on. So maybe she explained you the structure of the code, I guess, because it's a 40 minutes video, she\
+doesn't explain me the clear structure of the code. She told me where it is, like, what you have to do. I mean, she told, like, just to keep the debugger points and understand the code flow. Then you have to where you need to change the\
+HTTP, yeah, maybe the HTTP model class and everything regarding that. Yeah.\
+She told, if you understand the code, then you get to know where you need to add the STP policy in the code. She told. So that is all. And initially she discussed about EV two project, and like initially, have asked some doubts, so that is also there in that video.\
+Okay, cool. Then send me the transcript. I'll go through that.\
+So I'll send you the transcript. Go through it so we will work on it right today evening. Yeah, sure, then, because tomorrow, we just need to give some update on that. What you observe and everything?\
+Yeah, nothing to worry. Worry about that. We will go through her PR code, and we will change the code according to the rules of the Manage validation rules. Then we can create a rollout in our local Yeah, fine, you know.\
+Okay, so you understand about this. EV to write the rollouts.\
+Maybe sheshida. I think\
+he know about this little bit. Maybe you cannot talk with him also like,\
+yeah, we'll both connect with\
+you, connect with me, right? Okay, okay. And the thing is, because it's already one week, I think by end of this week, like by Friday, at least, we need to done with our code changes and\
+debug it, yeah.\
+And also, my manager told me to, I need to make a documentation of what, how I implemented everything, and how has started and everything, and to discuss with the team, with the team members, so that they'll also add their points. And he told like, how we are going to implement this future, how we are going to do everything, steps,\
+yeah, whatever we implemented, if we like, we implement right this evening. So I'll document you the reach and every step clearly so that he can understand. It's very clear. So it's fine. I'll provide you the document.\
+Yeah, okay, so at what angle can you set the time exactly?\
+Yeah, I'll thing is that we do have like another, like support call, so maybe, if it prolongs, but I can tell you after seven or eight, because eight, nine, I have to connect with him. So what time zone you're in? I mean, ESD, yours,\
+I'm in CST, okay.\
+I mean you're in which state\
+I'm in, Texas,\
+okay, okay, okay.\
+What time I'll connect before, I'll just let you know, not like, suddenly, I'll just give you the time slot, and we will connect. Yes, to today, we will connect, and we will do some progress. Don't worry about it,\
+yeah, because it should not happen, like, last two days. Yeah.\
+Naturally. So, yeah, maybe, yeah, little bit clumsy, but everything is sorted out, and we'll work it on. But I have to understand actually, because I went through that 63 pages, right? So I need to go thoroughly, and I have to see I went only I have seen the specific parts, and that's what I want to ask about, like, how, like, what is the specific task that she has given to you? And I don't know, write anything. I just went through the PDF. That's all I know. So exact thing, maybe I thought, as a developer, you need to build, like, a pair frameworks or something like that. But I don't need See, like this deployment stuff, right? This is like deployment stuff, okay, yeah, creating artifacts and debugging everything. Yeah, it's not like developing the code. You're just making the code changes according to their rules. They have given you the artifacts. Yeah, so, yeah. Now I'll get it, I'll see the video, the transcript, and I'll understand, and I'll let you know. Okay, yeah,\
+I'll send you those transcripts, and I'll send you some managed it is basically more on the managed STP topic. So I said I have some videos also, what I'll do, I'll send the transcript of that video, so get some clarity on that. So once we evening work on the rollout, maybe you get\
+more clarity, yeah, sure. Okay, okay, so\
+please try to connect today, which is definitely\
+neat, yeah, definitely. I will connect with you at late night. Also, it's fine, no problem. I'll connect with you and we'll do the code changes. At least. We'll, we'll create a feature branch, and we'll do the code changes. Okay, yeah, yeah.\
+We need to run her rollout. I mean, I run her. PRR, that's\
+fine, no problem. Yeah,\
+understand the code, and we need to do our changes and or else, we just need to identify where we need to do the changes, where\
+we need to we know that here, the Manage violation during helper class. Here, this is the way that we need to do the changes, but we need to see, like exact what changes that we need to do according to the policies, SDP, policies, right? So, yeah, that's the thing we know, like, where? But we need to create,\
+okay, fine. So you can able to make this, right? This task,\
+yeah, this, I think, yeah, we can able to make this. It's, it's not that big deal. We can, yeah, let me just go through that. Let me Yeah,\
+yeah, sure, okay, I'll send you those transcripts. We'll connect in the evening. Yeah. Okay, cool. Bye.\
+Rollbacks, great.\
+Away, steady 330 on tour You do put\
+remote and\
+CH, Phone Connect over there.\
+You\
+You Hello, marketing, you, The radio. Radio, You\
+Thank You. You}

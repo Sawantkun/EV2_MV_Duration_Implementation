@@ -1,0 +1,11 @@
+{
+  "Name": "managedValidationDuration",
+  "Condition": {},
+  "Properties": {
+    "ManagedValidationDurations": {
+      "Rings": { "Normal": "PT24H", "Emergency": "PT6H" },
+      "RegionsInRing": { "Normal": "PT24H", "Emergency": "PT6H" },
+      "Regions": { "Normal": "PT24H", "Emergency": "PT6H" }
+    }
+  }
+}

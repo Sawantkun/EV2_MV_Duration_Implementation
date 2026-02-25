@@ -1,0 +1,322 @@
+================================================================================
+KNOWLEDGE TRANSFER: Managed Validation Duration from SDP Policy
+================================================================================
+
+Purpose: End-to-end overview for a new team member. Use this to understand the
+project, what's done, and what's left.
+
+--------------------------------------------------------------------------------
+SIMPLE TERMS: Rollout, Ev2 portal, SDP policy, rules, and managed validation
+--------------------------------------------------------------------------------
+
+Read this first if you're new — no jargon.
+
+What is a rollout?
+-------------------
+A rollout is when we deploy a new version of a service (e.g. Azure service) to
+the world. It doesn't happen in one shot: we deploy in stages (e.g. ring by
+ring, or region by region). The whole process of "deploying this version
+everywhere according to the plan" is called a rollout.
+
+Why do we use the Ev2 portal? What is it for?
+---------------------------------------------
+Ev2 is the system that runs and tracks these rollouts. The Ev2 portal is the UI
+where people:
+  - Start a rollout (e.g. "deploy build X"),
+  - Watch progress (which stage/ring/region is done),
+  - See whether the rollout passed or failed.
+
+So: the Ev2 portal is used to trigger, monitor, and complete rollouts. Without
+it, we wouldn't have a single place to run and track deployments.
+
+What are SDP policy and rules?
+------------------------------
+SDP (Service Deployment Policy) is the document that describes how that
+customer wants their rollouts to behave. It's approved for that customer (or
+org) and stored as JSON (e.g. GlobalSDPPolicy.json). We call that document the
+SDP policy.
+
+The SDP policy contains a list of rules. Each rule is one check or setting, for
+example:
+  - Rule name: e.g. managedValidationDuration — what this rule is for.
+  - Condition: when this rule applies (e.g. by orchestration type, region, etc.).
+  - Properties: key-value settings for that rule (e.g. how long MV is allowed to run).
+
+So: SDP policy = one JSON file with many rules. Each rule = one named item
+(e.g. managedValidationDuration) with Properties we can read in code. For our
+feature we add a new property ManagedValidationDurations on the
+managedValidationDuration rule so Ev2 knows how long the MV health check is
+allowed to run (per Rings/RegionsInRing/Regions, Normal/Emergency).
+
+When a customer triggers a rollout — how does the flow work?
+------------------------------------------------------------
+Rough flow:
+
+1. Customer (or operator) starts a rollout from the Ev2 portal (e.g. "Deploy this build").
+2. Ev2 loads that customer's SDP policy (the approved document that contains
+   rules — e.g. how deployments should run, how long MV is allowed).
+3. Ev2 runs the rollout stage by stage (e.g. Ring 1 → Ring 2 → … or Region by
+   Region), as defined in the policy and its rules.
+4. After the deployment steps finish for a stage, Ev2 runs a health check to
+   make sure the service is healthy. That health check is called managed
+   validation (MV).
+5. Ev2 checks: "Did the managed validation finish within the allowed time?"
+   (That "allowed time" can come from the managedValidationDuration rule in the
+   SDP policy, or from config.)
+   - If yes → that part is compliant; rollout can continue or complete.
+   - If no → non-compliant; the rollout can fail or be flagged.
+6. At the end, the portal shows whether the whole rollout passed or failed.
+
+So the flow is: trigger in portal → load policy → run deployment stages → after
+each (or at end), run managed validation → check if MV finished in time (that's
+"MV duration") → pass/fail rollout.
+
+What is managed validation?
+----------------------------
+Managed validation (MV) is the health check that runs after we deploy. It
+answers: "Is the service actually healthy after this deployment?" It can run for
+some time (e.g. a few hours). That "some time" is the duration of managed
+validation.
+
+What is "managed validation duration" and why does it matter?
+-------------------------------------------------------------
+Managed validation duration means: how long we allow that health check (MV) to
+run before we decide pass/fail.
+
+- If we say "MV can run up to 24 hours," then:
+  - If the health check finishes within 24 hours → we mark it compliant.
+  - If it's still running after 24 hours (or we consider it too long) → we
+    mark it non-compliant and the rollout can fail.
+
+Today Ev2 uses fixed numbers (e.g. 24 hours for normal, 6 hours for emergency)
+from config. Our project changes it so Ev2 first uses the duration from the
+customer's SDP policy (e.g. "we allow 10 hours"), and only if the policy doesn't
+say uses the config (24h/6h). So "managed validation duration" = the allowed
+time for the MV health check, and we want that to come from the customer's
+policy when they've defined it.
+
+--------------------------------------------------------------------------------
+1. WHAT IS THIS PROJECT?
+--------------------------------------------------------------------------------
+
+Feature name: Managed Validation Duration from SDP Policy (MV duration from SDP).
+
+In one sentence: After every Ev2 rollout, we run a health check called "managed
+validation." Today Ev2 uses fixed durations (24h normal, 6h emergency) from
+config. We are changing it so Ev2 first uses the duration from the customer's
+SDP policy, and only falls back to config when the policy doesn't define it.
+
+Why it matters: Some customers define their own duration in their approved SDP
+policy (e.g. 10 hours). Today Ev2 still compares against 24h/6h, so a rollout
+that correctly ran 10h per policy can be marked non-compliant and fail. This
+feature fixes that.
+
+--------------------------------------------------------------------------------
+2. KEY TERMS (GLOSSARY)
+--------------------------------------------------------------------------------
+
+Ev2                    Azure deployment system that runs rollouts and health checks.
+Managed Validation (MV) Post-rollout health check; we care about its duration
+                       (how long it's allowed to run).
+SDP (Service          Customer-approved policy that describes how rollouts should
+Deployment Policy)     behave. Stored as JSON (e.g. GlobalSDPPolicy.json).
+SDP policy             One JSON document with a list of rules.
+Rule                   One entry in the policy (e.g. managedValidationDuration).
+                       Has Name, Condition, and Properties.
+Properties             Key-value bag on a rule. We add a new property
+                       ManagedValidationDurations (JSON object). Do not use
+                       CompliantValue for this feature.
+Orchestration type     Rings, RegionsInRing, or Regions — we have a duration
+                       for each (Normal and Emergency).
+Config fallback        When policy has no duration (or we can't read it), we
+                       use Ev2 config: 24h Normal, 6h Emergency.
+
+--------------------------------------------------------------------------------
+3. PROBLEM VS DESIRED BEHAVIOR
+--------------------------------------------------------------------------------
+
+Current (wrong):
+  - Expected MV duration = only from Ev2 config (24h / 6h).
+  - Customer's SDP policy is ignored for duration.
+  - Result: Rollouts that follow the customer's policy can still fail compliance.
+
+Desired (correct):
+  1. First: Read expected MV duration from the customer's SDP policy (from the
+     managedValidationDuration rule, new property ManagedValidationDurations).
+  2. If missing or invalid: Fall back to config (24h / 6h).
+  3. Then: Compliant if actual duration >= expected; otherwise non-compliant.
+
+Important: We use a new property and a JSON object. We do not use CompliantValue
+for this feature (that was a different POC).
+
+--------------------------------------------------------------------------------
+4. SOLUTION DESIGN (HIGH LEVEL)
+--------------------------------------------------------------------------------
+
+- Policy JSON: The managedValidationDuration rule has a property
+  ManagedValidationDurations whose value is a JSON object (not a string):
+  Rings, RegionsInRing, Regions — each with Normal and Emergency (e.g. "PT24H",
+  "PT6H").
+
+- Code: We define types ManagedValidationDurations and OrchestrationDurations,
+  deserialize the property from the rule, pick the right duration by
+  orchestration type and Normal/Emergency, parse ISO 8601 to minutes, and use
+  that as expected duration. If anything fails, we fall back to config.
+
+- Two places in code must use this:
+  1. ManagedValidationDurationRule (evaluate compliance): read from
+     rule.Properties, get expected duration, compare to actual.
+  2. ManagedValidationDurationHelper (resolve expected duration elsewhere):
+     accept policy/rule, read same property, deserialize, return expected
+     minutes; fallback to config.
+
+- Wiring: The flow (e.g. RegionAgnosticDeploymentProcessor) must pass the
+  customer's SDP policy into both the Rule and the Helper.
+
+--------------------------------------------------------------------------------
+5. REPOS AND FOLDERS (DON'T MIX THEM UP)
+--------------------------------------------------------------------------------
+
+EV2_MV_Duration_Implementation (e.g. Downloads/Sravs)
+  What it is: Reference only. Sample code, models, docs, demo.
+  Your action: Use for understanding and copy-paste reference. Do not put this
+  folder inside Azure-Express.
+
+Azure-Express (e.g. c:\repo\Azure-Express)
+  What it is: Real Ev2 codebase. Branch: feature/managed-validation-duration-from-sdp-policy.
+  Paths like: src\dev\services\express\server.common\policies\sdp\
+  Your action: Here you edit/add code and build.
+
+Azure-Express-Internal
+  What it is: Repo that holds SDP policy JSON (e.g. GlobalSDPPolicy.json).
+  Your action: Here you add/update the ManagedValidationDurations JSON in the
+  managedValidationDuration rule.
+
+--------------------------------------------------------------------------------
+6. IMPLEMENTATION STATUS
+--------------------------------------------------------------------------------
+
+Done so far:
+  Step 1: Feature branch created (Azure-Express)
+  Step 2: New file ManagedValidationDurations.cs with classes
+          ManagedValidationDurations and OrchestrationDurations and
+          [JsonPropertyName] (Azure-Express: server.common\policies\sdp\)
+  Step 3: Reference implementation (Helper, Rule, models, demo, sample policy)
+          (EV2_MV_Duration_Implementation reference folder)
+
+Still to do:
+  Step 4:  Confirm/add ManagedValidationDurations in SDPRuleProperties
+           (constant or enum) — Azure-Express
+  Step 5:  Update ManagedValidationDurationRule.EvaluateRule: read property →
+           deserialize → expected duration → fallback to config → compare to
+           actual → set IsCompliant — Azure-Express
+  Step 6:  Update ManagedValidationDurationHelper: accept policy/rule, read
+           property, deserialize, return expected minutes; fallback to config —
+           Azure-Express
+  Step 7:  Wire SDP policy into the flow: pass policy into Helper and Rule
+           (e.g. RegionAgnosticDeploymentProcessor) — Azure-Express
+  Step 8:  Fix build for the project that contains ManagedValidationDurations.cs
+           (if needed) — Azure-Express
+  Step 9:  Add ManagedValidationDurations JSON object to managedValidationDuration
+           rule in GlobalSDPPolicy.json — Azure-Express-Internal
+  Step 10: Run locally, test scenarios, document — Both
+
+--------------------------------------------------------------------------------
+7. KEY FILES (REFERENCE VS AZURE-EXPRESS)
+--------------------------------------------------------------------------------
+
+In reference folder (EV2_MV_Duration_Implementation):
+  Models/ManagedValidationDurations.cs
+    Model: ManagedValidationDurations + OrchestrationDurations with
+    [JsonPropertyName]. Same shape as the file you added in Azure-Express.
+  Models/SDPRuleProperties.cs
+    Constant ManagedValidationDurations; do not use CompliantValue for MV duration.
+  Helpers/ManagedValidationDurationHelper.cs
+    Example: read from rule.Properties, deserialize, compute expected duration,
+    fallback to config.
+  Policies/ManagedValidationDurationRule.cs
+    Example: EvaluateRule reads property, deserializes, gets expected, compares
+    to actual.
+  Processor/RegionAgnosticDeploymentProcessor.cs
+    Example: passes policy into Helper and Rule.
+  SamplePolicy/GlobalSDPPolicy_managedValidationDuration_snippet.json
+    Example policy snippet with ManagedValidationDurations JSON.
+  IMPLEMENTATION_STEPS.md — Full step-by-step implementation guide.
+  HOW_TO_PROCEED_AFTER_COPILOT.md — Order of implementation and Azure-Express paths.
+
+In Azure-Express (real repo):
+  server.common\policies\sdp\ManagedValidationDurations.cs
+    Added. Model for deserializing the new property. Use namespace
+    Microsoft.Azure.Deployment.Express.Server.Common.Policies.SDP (or your
+    repo's convention).
+  SDPRuleProperties (e.g. dev/common/models/policies/SDPRuleProperties.cs)
+    Add or confirm constant/enum ManagedValidationDurations.
+  ManagedValidationDurationRule.cs
+    Update EvaluateRule to use new property and fallback.
+  ManagedValidationDurationHelper.cs
+    Update to accept policy/rule and read new property.
+  RegionAgnosticDeploymentProcessor (or equivalent)
+    Pass SDP policy into Helper and Rule.
+
+In Azure-Express-Internal:
+  GlobalSDPPolicy.json (under SDPPolicies for your org)
+    Add ManagedValidationDurations JSON object to the managedValidationDuration rule.
+
+--------------------------------------------------------------------------------
+8. POLICY JSON SHAPE (WHAT TO ADD)
+--------------------------------------------------------------------------------
+
+In the managedValidationDuration rule, Properties should include:
+
+  "ManagedValidationDurations": {
+    "Rings": { "Normal": "PT24H", "Emergency": "PT6H" },
+    "RegionsInRing": { "Normal": "PT24H", "Emergency": "PT6H" },
+    "Regions": { "Normal": "PT24H", "Emergency": "PT6H" }
+  }
+
+Durations are ISO 8601 (e.g. PT24H, PT6H, PT10H). Use this structure; do not
+use CompliantValue for MV duration.
+
+--------------------------------------------------------------------------------
+9. HOW TO BUILD AND TEST
+--------------------------------------------------------------------------------
+
+Test the new .cs file in Azure-Express:
+
+  cd c:\repo\Azure-Express
+  dotnet build src\dev\Services\Express\Express.Server.Common.csproj
+
+(Use the actual .csproj that contains
+server.common\policies\sdp\ManagedValidationDurations.cs.)
+
+Test the same logic in reference folder (no Azure-Express build needed):
+
+  cd <path-to-EV2_MV_Duration_Implementation>
+  dotnet build Demo\Ev2MVDurationDemo.csproj
+  dotnet run --project Demo\Ev2MVDurationDemo.csproj
+
+You should see: OK: Deserialized ManagedValidationDurations — Rings.Normal=PT24H,
+Rings.Emergency=PT6H.
+
+--------------------------------------------------------------------------------
+10. REFERENCES AND NEXT STEPS
+--------------------------------------------------------------------------------
+
+- Ruksar's PR (ruksar_rule_MV_duration): Reference only for where to pass
+  policy; do not use CompliantValue or merge as-is.
+- IMPLEMENTATION_STEPS.md: Full steps (branch, model, Helper, Rule, wiring,
+  policy JSON, test).
+- HOW_TO_PROCEED_AFTER_COPILOT.md: Implementation order and repo paths.
+- COPILOT_PROMPTS_TO_CHECK.md: Prompts used to verify policy/rule structure.
+
+Next steps for the new team member:
+  1. Read this KT and skim IMPLEMENTATION_STEPS.md and HOW_TO_PROCEED_AFTER_COPILOT.md.
+  2. Open Azure-Express on branch feature/managed-validation-duration-from-sdp-policy
+     and locate the files above.
+  3. Do steps 4–7 in order (SDPRuleProperties → Rule → Helper → wiring), then
+     update policy JSON and run/build tests.
+
+================================================================================
+KT document for Managed Validation Duration from SDP Policy — end-to-end
+project overview.
+================================================================================
